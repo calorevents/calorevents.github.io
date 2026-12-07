@@ -87,6 +87,8 @@ const poster = document.getElementById('ticketPoster');
 function wigglePoster() {
   if (!poster) return;
   poster.classList.add('wiggle');
+  // Lets snow.js shake the snow off the poster
+  document.dispatchEvent(new Event('poster-wiggle'));
   setTimeout(() => {
     poster.classList.remove('wiggle');
   }, 1000);
@@ -103,8 +105,8 @@ function cycleBackground() {
   }
 }
 
-// Trigger the wiggle every 10 seconds
-setInterval(wigglePoster, 10000);
+// Trigger the wiggle every 20 seconds (gives the snow time to pile up on the poster)
+setInterval(wigglePoster, 20000);
 
 // Start on load
 window.addEventListener('load', () => {

@@ -124,6 +124,23 @@
   text-shadow: none;
 }
 
+/* Winter background for Debbie's Winterfest: night sky fading into a sunset glow */
+body {
+  background: linear-gradient(180deg, #0b1430 0%, #1b2a5c 40%, #4b3a78 72%, #c9706a 92%, #f0a36b 100%);
+  background-attachment: fixed;
+  background-size: auto;
+  animation: none;
+}
+
+/* Falling snow (snow.js): above the page content, below the sticker, header and popup */
+.snow-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
 /* Event details line under the countdown */
 .event-info {
   font-family: 'Tahoma', sans-serif;
