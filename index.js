@@ -1,7 +1,7 @@
 // Countdown logic
 function updateCountdown() {
-  // Debbie's Winterfest: zaterdag 12 december 2026, 22:00 (Nederlandse tijd)
-  const targetDate = new Date("2026-12-12T22:00:00+01:00").getTime();
+  // Debbie's Winterfest: zaterdag 12 december 2026, 14:00 (Nederlandse tijd)
+  const targetDate = new Date("2026-12-12T14:00:00+01:00").getTime();
   const now = new Date().getTime();
   const gap = targetDate - now;
   const countdownEl = document.getElementById("countdown");
