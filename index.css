@@ -137,6 +137,36 @@
   letter-spacing: 0.5px;
 }
 
+/* Ticket button under the event line (same green as the shop buttons) */
+.ticket-btn {
+  display: block;
+  margin: 0 10px 10px;
+  padding: 12px 24px;
+  font-family: 'Tahoma', 'Verdana', sans-serif;
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #000;
+  text-decoration: none;
+  background: #9ee418;
+  border: 2px solid #fff;
+  border-right-color: #808080;
+  border-bottom-color: #808080;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.ticket-btn:hover {
+  background: #8ecd16;
+}
+
+.ticket-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.poster-link {
+  display: block;
+}
+
 /* XP Email Signup Popup (Modified) */
 #signupModal {
   display: none; 
