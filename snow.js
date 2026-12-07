@@ -16,8 +16,15 @@
   const MAX_PILE = 34;    // highest the snow gets on the poster (px)
   const SLOPE = 1.3;      // max height step between neighbour columns: gives the rounded cap
   const EDGE = 2;         // snow height kept at the poster's side edges; the rest slides off
-  const DEPOSIT = 1.6;    // how much one landed flake adds to the pile
-  const GRAVITY = 900;    // for snow knocked off the poster (px/s²)
+  const DEPOSIT = 2.0;    // how much one landed flake adds to the pile
+
+  // Physics. Every flake feels gravity and air drag towards the wind speed.
+  // Drag per mass goes up as flakes get smaller (more surface for their weight),
+  // so small flakes fall slowly and get blown sideways, big ones drop straight-ish.
+  const G = 140;          // gravity for flakes (px/s²)
+  const DRAG = 5;         // drag factor; a flake's terminal speed is G * r / DRAG (r=0.7: ~20px/s, r=3.3: ~90px/s)
+  const CLUMP_G = 900;    // gravity for clumps of snow knocked off the poster
+  const CLUMP_DRAG = 1.8; // clumps are heavy: little drag
 
   let W = 0, H = 0;
   const flakes = [];
@@ -26,17 +33,33 @@
   const spill = [0, 0];   // snow waiting to slide off the left / right edge
 
   function makeFlake(anywhere) {
-    const r = 0.8 + Math.random() * 2.4;
+    const r = 0.7 + 2.6 * Math.pow(Math.random(), 1.6);    // more small flakes than big ones
+    const k = (DRAG / r) * (0.75 + Math.random() * 0.6);    // fluffy flakes catch more air
     return {
       x: Math.random() * W,
       y: anywhere ? Math.random() * H : -5 - Math.random() * 60,
       r,
-      vy: 22 + r * 16 + Math.random() * 14,   // bigger flakes look closer, so fall faster
-      sway: 8 + Math.random() * 22,
-      freq: 0.4 + Math.random() * 1.1,
+      k,
+      vx: 0,
+      vy: G / k,                                             // start at terminal speed
+      freq: 0.6 + Math.random() * 1.4,                       // flutter
       phase: Math.random() * Math.PI * 2,
-      a: 0.45 + Math.random() * 0.55,
+      a: 0.35 + 0.55 * ((r - 0.7) / 2.6) + Math.random() * 0.1, // small = far away = fainter
     };
+  }
+
+  // Wind in px/s at a flake's spot: slow gusts for the whole sky, plus local
+  // swirls and flutter that differ per flake.
+  const windOut = [0, 0]; // reused every call, so there is no garbage per flake per frame
+  function windAt(f, t, gust) {
+    const wx = gust
+      + 22 * Math.sin(0.012 * f.y + 0.9 * t + f.phase)
+      + 10 * Math.sin(0.02 * f.x - 0.6 * t)
+      + 6 * Math.sin(t * f.freq * 3 + f.phase);
+    const wy = 10 * Math.sin(0.015 * f.x + 0.7 * t + f.phase * 0.5);
+    windOut[0] = wx;
+    windOut[1] = wy;
+    return windOut;
   }
 
   function resize() {
@@ -49,7 +72,7 @@
     canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const n = Math.max(45, Math.min(300, Math.round((W * H) / 6500)));
+    const n = Math.max(50, Math.min(340, Math.round((W * H) / 5500)));
     while (flakes.length < n) flakes.push(makeFlake(true));
     flakes.length = n;
   }
@@ -160,7 +183,7 @@
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const t = now / 1000;
-    const wind = 10 * Math.sin(t * 0.13) + 4 * Math.sin(t * 0.41);
+    const gust = 14 * Math.sin(t * 0.11) + 7 * Math.sin(t * 0.37 + 1.3) + 4 * Math.sin(t * 0.9 + 0.4);
 
     const rect = posterRect();
     const canLand = rect && !poster.classList.contains('wiggle');
@@ -172,8 +195,15 @@
     for (let k = 0; k < flakes.length; k++) {
       const f = flakes[k];
       const prevBottom = f.y + f.r;
+      // Drag pulls the flake's speed towards (wind + its terminal fall speed);
+      // solved exactly so it stays stable at any frame rate.
+      const [wx, wy] = windAt(f, t, gust);
+      const e = Math.exp(-f.k * dt);
+      const tx = wx, ty = wy + G / f.k;
+      f.vx = tx + (f.vx - tx) * e;
+      f.vy = ty + (f.vy - ty) * e;
+      f.x += f.vx * dt;
       f.y += f.vy * dt;
-      f.x += (Math.sin(t * f.freq + f.phase) * f.sway + wind) * dt;
 
       if (canLand && f.x >= rect.left && f.x < rect.right) {
         const c = Math.min(pile.length - 1, ((f.x - rect.left) / COL) | 0);
@@ -209,8 +239,10 @@
       ctx.beginPath();
       for (let k = debris.length - 1; k >= 0; k--) {
         const d = debris[k];
-        d.vy += GRAVITY * dt;
-        d.vx *= 0.985;
+        const e = Math.exp(-CLUMP_DRAG * dt);
+        const vt = CLUMP_G / CLUMP_DRAG;
+        d.vy = vt + (d.vy - vt) * e;
+        d.vx = gust * 0.3 + (d.vx - gust * 0.3) * e;
         d.x += d.vx * dt;
         d.y += d.vy * dt;
         if (d.y - d.r > H) { debris[k] = debris[debris.length - 1]; debris.pop(); continue; }

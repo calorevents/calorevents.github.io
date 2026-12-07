@@ -94,17 +94,6 @@ function wigglePoster() {
   }, 1000);
 }
 
-let currentBg = 0;
-const bgClasses = ['', 'bg-dutch', 'bg-orange', 'bg-lightblue'];
-function cycleBackground() {
-  const body = document.body;
-  body.classList.remove(...bgClasses.filter(c => c));
-  currentBg = (currentBg + 1) % bgClasses.length;
-  if (bgClasses[currentBg]) {
-    body.classList.add(bgClasses[currentBg]);
-  }
-}
-
 // Trigger the wiggle every 20 seconds (gives the snow time to pile up on the poster)
 setInterval(wigglePoster, 20000);
 
