@@ -1,8 +1,16 @@
 // Countdown logic
 function updateCountdown() {
-  const targetDate = new Date("July 18, 2026 23:59:00").getTime();
+  // Debbie's Winterfest: zaterdag 12 december 2026, 22:00 (Nederlandse tijd)
+  const targetDate = new Date("2026-12-12T22:00:00+01:00").getTime();
   const now = new Date().getTime();
   const gap = targetDate - now;
+  const countdownEl = document.getElementById("countdown");
+
+  // Once the party has started, show a message instead of negative numbers
+  if (gap <= 0) {
+    if (countdownEl) countdownEl.innerText = "HET IS ZOVER: KNALLEN!!!";
+    return;
+  }
 
   const second = 1000;
   const minute = second * 60;
@@ -13,13 +21,13 @@ function updateCountdown() {
   const h = Math.floor((gap % day) / hour);
   const m = Math.floor((gap % hour) / minute);
 
-  const countdownElement = document.getElementById("countdown");
-  if (countdownElement) {
-    countdownElement.innerText = 
+  if (countdownEl) {
+    countdownEl.innerText = 
       `${d.toString().padStart(2, '0')} DAYS : ${h.toString().padStart(2, '0')} HOURS : ${m.toString().padStart(2, '0')} MINUTES`;
   }
 }
 
+updateCountdown();
 setInterval(updateCountdown, 1000);
 
 // Popup Logic
